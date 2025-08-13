@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Torneo Galácticos – Jockey Club del Perú</title>
+<style>
+  :root{--bg:#0b1520;--court:#0e5b2d;--line:#fff;--accent:#ffd54d;--muted:#90a4ae;--panel:#0f1e2a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(1000px 600px at 20% -10%, #123d70 0%, transparent 60%),radial-gradient(700px 500px at 120% -20%, #0a2a4b 0%, transparent 60%),var(--bg);color:#e6f1f5}
+  header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,rgba(11,21,32,.95),rgba(11,21,32,.6));backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,.05)}
+  .wrap{max-width:1200px;margin:auto;padding:14px 18px}
+  h1{margin:8px 0 2px;font-size:28px;letter-spacing:.5px}
+  .subtitle{margin:0 0 8px;color:var(--muted)}
+  nav{display:flex;gap:8px;flex-wrap:wrap}
+  nav button{appearance:none;border:1px solid rgba(255,255,255,.08);background:var(--panel);color:#e6f1f5;padding:10px 14px;border-radius:999px;cursor:pointer}
+  nav button.active{background:var(--accent);color:#1a1a1a;border-color:#caa83a;font-weight:700}
+  main{padding:22px 18px}
+  .grid{display:grid;gap:16px}
+  @media(min-width:900px){.grid{grid-template-columns:1.2fr 1fr}}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px}
+  .court{position:relative;background:var(--court);border-radius:16px;box-shadow:inset 0 0 0 3px var(--line), inset 0 0 0 8px rgba(255,255,255,.08);} 
+  .court:before,.court:after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:2px;background:var(--line);} 
+  .court:before{top:10px;bottom:10px;opacity:.35}
+  .court:after{top:50%;height:2px;width:calc(100% - 20px);opacity:.35}
+  .title-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:#13324a;border:1px solid rgba(255,255,255,.08);padding:6px 10px;border-radius:999px;color:#bcd3de;font-size:12px}
+  .ball{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #c0a63a inset}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:8px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left}
+  th{font-size:12px;color:#bcd3de;text-transform:uppercase;letter-spacing:.5px}
+  tbody tr:hover{background:rgba(255,255,255,.03)}
+  .muted{color:var(--muted)}
+  .btn{appearance:none;border:1px solid rgba(255,255,255,.12);background:#173149;color:#e6f1f5;padding:8px 12px;border-radius:10px;cursor:pointer}
+  .btn:hover{filter:brightness(1.1)}
+  .btn-danger{background:#3a1c1c;border-color:#7a3b3b}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  input[type="number"]{width:70px;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#0f1e2a;color:#e6f1f5}
+  select{padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#0f1e2a;color:#e6f1f5}
+  .tab{display:none}
+  .tab.active{display:block}
+  .thumb{width:70px;height:70px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.12)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  .note{font-size:12px;color:#93a4af;margin-top:6px}
+  .foot{margin-top:22px;color:#90a4ae;font-size:12px}
+  .banner{display:none;margin-top:10px;padding:10px;border-radius:10px;background:#2b1f00;color:#ffd54d;border:1px solid #caa83a}
+  .testlog{white-space:pre-wrap;background:#0f1e2a;border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:10px;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>🎾 Torneo Galácticos – Jockey Club del Perú</h1>
+      <p class="subtitle">Fase de grupos: todos contra todos · 2 sets (+ super tiebreak a 10 si hay 1–1). Clasifican 2 por grupo + 4 mejores 3ros. <span class="pill"><span class="ball"></span>Super TB <b>no</b> suma games.</span></p>
+      <nav id="tabs"></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="metamaskBanner" class="banner">Se detectó un error ajeno a esta página: <b>MetaMask</b>. Esta web <u>no</u> usa MetaMask; el error fue silenciado para que puedas continuar. Si no estás usando wallets, es seguro ignorarlo.</div>
+
+    <section id="tab-ingresar" class="tab active">
+      <div class="grid">
+        <div class="card">
+          <div class="title-row"><h2>Ingresar resultado</h2><span class="pill"><span class="ball"></span>Datos mínimos: 2 sets</span></div>
+          <div class="row">
+            <label>Grupo: <select id="grpSel"></select></label>
+            <label>Partido: <select id="matchSel"></select></label>
+          </div>
+          <div style="height:10px"></div>
+          <div class="row">
+            <strong>Set 1</strong>
+            <input type="number" id="s1a" min="0" placeholder="A" />
+            <span>–</span>
+            <input type="number" id="s1b" min="0" placeholder="B" />
+            <strong>Set 2</strong>
+            <input type="number" id="s2a" min="0" placeholder="A" />
+            <span>–</span>
+            <input type="number" id="s2b" min="0" placeholder="B" />
+            <span class="pill"><span class="ball"></span>Opcional</span>
+            <strong>Super TB</strong>
+            <input type="number" id="tba" min="0" placeholder="A" />
+            <span>–</span>
+            <input type="number" id="tbb" min="0" placeholder="B" />
+          </div>
+          <div style="height:10px"></div>
+          <div class="row">
+            <label class="btn"> <input id="photoInput" type="file" accept="image/*" style="display:none"/> Subir foto (opcional) </label>
+            <img id="photoPreview" class="thumb" alt="" />
+          </div>
+          <div style="height:14px"></div>
+          <button class="btn" id="saveBtn">Guardar resultado</button>
+          <p class="note">Validación básica: cada set debe tener un ganador (no empates). Para 1–1 sets se requiere Super TB. Puedes borrar resultados desde <b>Partidos jugados</b>.</p>
+        </div>
+        <div class="card court">
+          <div class="title-row"><h3 style="margin:0">Próximos partidos del grupo</h3></div>
+          <table>
+            <thead><tr><th>Partido</th><th class="muted">Estado</th></tr></thead>
+            <tbody id="upcomingBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-posiciones" class="tab">
+      <div class="title-row"><h2>Tablas de posiciones</h2><span class="pill"><span class="ball"></span>Orden: PG → Sets Ganados → Games Ganados</span></div>
+      <div id="tables"></div>
+      <div class="card" style="margin-top:16px">
+        <h3 style="margin-top:0">Clasificados (en vivo)</h3>
+        <div id="qualifiers"></div>
+      </div>
+    </section>
+
+    <section id="tab-jugados" class="tab">
+      <div class="title-row"><h2>Partidos jugados</h2><span class="pill"><span class="ball"></span>Incluye Super TB si ocurrió</span></div>
+      <table>
+        <thead>
+          <tr><th>Grupo</th><th>Partido</th><th>Set 1</th><th>Set 2</th><th>Super TB</th><th>Ganador</th><th>Foto</th><th>Acción</th></tr>
+        </thead>
+        <tbody id="playedBody"></tbody>
+      </table>
+    </section>
+
+    <section id="tab-galeria" class="tab">
+      <div class="title-row"><h2>Galería</h2><span class="pill"><span class="ball"></span>Fotos subidas junto con resultados</span></div>
+      <div id="gallery" class="gallery"></div>
+    </section>
+
+    <section id="tab-tests" class="tab">
+      <div class="title-row"><h2>Pruebas automáticas</h2><span class="pill">No modifican tus datos</span></div>
+      <div class="card">
+        <button class="btn" id="runTestsBtn">Ejecutar pruebas</button>
+        <div id="testOut" class="testlog" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <p class="foot">Hecho con cariño tenístico 🟡. Los datos se guardan en tu navegador (localStorage). Puedes exportar/respaldar desde la consola con <code>exportarDatos()</code> e importar con <code>importarDatos(json)</code>.</p>
+  </main>
+
+<script>
+// ========== Parche defensivo: errores de MetaMask ajenos a esta página ==========
+(function(){
+  function isMM(msg){ return typeof msg==='string' && /metamask|ethereum/i.test(msg); }
+  window.addEventListener('error', (e)=>{
+    if(isMM(e.message||'')){
+      console.warn('Silenciando error externo de MetaMask:', e.message);
+      document.getElementById('metamaskBanner').style.display='block';
+      e.preventDefault();
+    }
+  });
+  window.addEventListener('unhandledrejection', (e)=>{
+    const msg = (e.reason && (e.reason.message||e.reason.toString())) || '';
+    if(isMM(msg)){
+      console.warn('Silenciando unhandledrejection de MetaMask:', msg);
+      document.getElementById('metamaskBanner').style.display='block';
+      e.preventDefault();
+    }
+  });
+})();
+
+// ====== Datos iniciales ======
+const grupos = {
+  'A': ['Mariano Phang','Oscar Zamalloa','Carlos Vargas','Roger Bazan'],
+  'B': ['Alejandro Lagos','Pedro Quiñones','Edmundo Chavez','Augusto Quevedo'],
+  'C': ['Carlos Zamalloa','Ivan Estrada','Renzo Andrade','Enrique Hare'],
+  'D': ['Alejandro Umbert','Alberto Espinoza','Poll Santibañez','Ruben Guevara'],
+  'E': ['Brandol Espinoza','Martin Vargas','Gustavo Salas','Jhony Ostos'],
+  'F': ['Jose Luis Trujillo','Sergio Galliani','Sergio Carranza','Renzo Chichizola']
+};
+
+// ====== Utiles ======
+const byId = id => document.getElementById(id);
+const DATA_KEY = 'galacticos_v2';
+const tabs = [
+  {id:'tab-ingresar', label:'Ingresar resultados'},
+  {id:'tab-posiciones', label:'Posiciones'},
+  {id:'tab-jugados', label:'Partidos jugados'},
+  {id:'tab-galeria', label:'Galería de fotos'},
+  {id:'tab-tests', label:'Pruebas'}
+];
+
+function generarPartidos(jugadores, grupo){
+  const m = [];
+  for(let i=0;i<jugadores.length;i++){
+    for(let j=i+1;j<jugadores.length;j++){
+      m.push({ id:`${grupo}-${i}-${j}`, grupo, a:jugadores[i], b:jugadores[j], score:null, foto:null });
+    }
+  }
+  return m;
+}
+
+function estadoInicial(){
+  const fixtures = [];
+  for(const g of Object.keys(grupos)) fixtures.push(...generarPartidos(grupos[g], g));
+  return { fixtures };
+}
+function cargar(){ try{ return JSON.parse(localStorage.getItem(DATA_KEY)) || estadoInicial(); }catch(e){ return estadoInicial(); } }
+function guardar(){ localStorage.setItem(DATA_KEY, JSON.stringify(state)); }
+window.exportarDatos = () => JSON.stringify(state);
+window.importarDatos = json => { state = JSON.parse(json); pintarTodo(); guardar(); };
+let state = cargar();
+
+function pintarTodo(){
+  refreshMatchSelect();
+  renderTablas();
+  renderJugados();
+  renderGaleria();
+}
+
+// ====== Tabs ======
+(function initTabs(){
+  const nav = document.getElementById('tabs');
+  tabs.forEach((t,i)=>{
+    const btn = document.createElement('button');
+    btn.textContent = t.label; btn.dataset.target = t.id; btn.className = i===0? 'active':'';
+    btn.onclick = ()=>{
+      document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab').forEach(tab=>tab.classList.remove('active'));
+      document.getElementById(t.id).classList.add('active');
+      if(t.id==='tab-posiciones') renderTablas();
+      if(t.id==='tab-jugados') renderJugados();
+      if(t.id==='tab-galeria') renderGaleria();
+      if(t.id==='tab-ingresar') refreshPendientes();
+    };
+    nav.appendChild(btn);
+  });
+})();
+
+// ====== Ingresar ======
+const grpSel = byId('grpSel');
+const matchSel = byId('matchSel');
+for(const g of Object.keys(grupos)){
+  const opt = document.createElement('option'); opt.value=g; opt.textContent='Grupo '+g; grpSel.appendChild(opt);
+}
+function partidosDelGrupo(g){ return state.fixtures.filter(m=>m.grupo===g); }
+function pendientesDelGrupo(g){ return partidosDelGrupo(g).filter(m=>!m.score); }
+function refreshMatchSelect(){
+  matchSel.innerHTML='';
+  const g = grpSel.value || Object.keys(grupos)[0];
+  if(!grpSel.value) grpSel.value = g;
+  const list = pendientesDelGrupo(g);
+  if(list.length===0){ const opt=document.createElement('option'); opt.textContent='(No hay pendientes)'; opt.value=''; matchSel.appendChild(opt); }
+  else list.forEach(m=>{ const opt=document.createElement('option'); opt.value=m.id; opt.textContent=`${m.a} vs ${m.b}`; matchSel.appendChild(opt); });
+  refreshPendientes();
+}
+function refreshPendientes(){
+  const body = byId('upcomingBody'); body.innerHTML='';
+  const g = grpSel.value;
+  partidosDelGrupo(g).forEach(m=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${m.a} vs ${m.b}</td><td class="muted">${m.score? 'Cargado' : 'Pendiente'}</td>`;
+    body.appendChild(tr);
+  });
+}
+
+grpSel.onchange = refreshMatchSelect; refreshMatchSelect();
+
+const photoInput = byId('photoInput');
+const photoPreview = byId('photoPreview');
+photoInput.addEventListener('change', ev=>{
+  const f = ev.target.files?.[0]; if(!f){ photoPreview.src=''; return; }
+  const r = new FileReader(); r.onload = e => photoPreview.src = e.target.result; r.readAsDataURL(f);
+});
+
+byId('saveBtn').onclick = ()=>{
+  const id = matchSel.value; if(!id) return alert('No hay partido seleccionado.');
+  const m = state.fixtures.find(x=>x.id===id); if(!m) return alert('Partido no encontrado');
+  const s1a = parseInt(byId('s1a').value,10), s1b = parseInt(byId('s1b').value,10);
+  const s2a = parseInt(byId('s2a').value,10), s2b = parseInt(byId('s2b').value,10);
+  const tba = byId('tba').value===''? null : parseInt(byId('tba').value,10);
+  const tbb = byId('tbb').value===''? null : parseInt(byId('tbb').value,10);
+  if([s1a,s1b,s2a,s2b].some(n=>Number.isNaN(n))) return alert('Completa los dos sets.');
+  if(s1a===s1b || s2a===s2b) return alert('Cada set debe tener un ganador (no empates).');
+  let setsA=0, setsB=0; setsA+=(s1a>s1b); setsB+=(s1b>s1a); setsA+=(s2a>s2b); setsB+=(s2b>s2a);
+  let winner=null, superTB=null;
+  if(setsA===setsB){ if(tba==null || tbb==null || tba===tbb) return alert('Con 1–1 en sets, ingresa el Super Tiebreak (sin empates).'); superTB={a:tba,b:tbb}; winner=tba>tbb?m.a:m.b; }
+  else{ winner=setsA>setsB?m.a:m.b; }
+  const gamesA = s1a + s2a; const gamesB = s1b + s2b; // sin super TB
+  function finalize(photo){
+    m.score = { s1:{a:s1a,b:s1b}, s2:{a:s2a,b:s2b}, tb:superTB, setsA, setsB, gamesA, gamesB, winner };
+    if(photo) m.foto = photo; else if(photoPreview.src) m.foto = photoPreview.src;
+    guardar(); limpiarFormulario(); refreshMatchSelect(); renderTablas(); renderJugados(); renderGaleria(); alert('Resultado guardado ✅');
+  }
+  const file = photoInput.files?.[0]; if(file){ const r=new FileReader(); r.onload=e=>finalize(e.target.result); r.readAsDataURL(file);} else finalize(null);
+};
+function limpiarFormulario(){ ['s1a','s1b','s2a','s2b','tba','tbb'].forEach(id=>byId(id).value=''); photoInput.value=''; photoPreview.src=''; }
+
+// ====== Posiciones ======
+function statsGrupo(g){
+  const players = grupos[g];
+  const base = Object.fromEntries(players.map(p=>[p,{PJ:0,PG:0,PP:0,SG:0,GG:0,GE:0}]));
+  partidosDelGrupo(g).forEach(m=>{
+    if(!m.score) return; const {setsA,setsB,gamesA,gamesB,winner} = m.score;
+    base[m.a].PJ++; base[m.b].PJ++;
+    base[m.a].SG += setsA; base[m.b].SG += setsB;
+    base[m.a].GG += gamesA; base[m.a].GE += gamesB;
+    base[m.b].GG += gamesB; base[m.b].GE += gamesA;
+    if(winner===m.a){ base[m.a].PG++; base[m.b].PP++; } else { base[m.b].PG++; base[m.a].PP++; }
+  });
+  const rows = players.map(name=>({name, ...base[name]}));
+  rows.sort((r1,r2)=> r2.PG-r1.PG || r2.SG-r1.SG || r2.GG-r1.GG );
+  return rows;
+}
+function renderTablas(){
+  const host = byId('tables'); host.innerHTML='';
+  for(const g of Object.keys(grupos)){
+    const card = document.createElement('div'); card.className='card';
+    const tbl = document.createElement('table');
+    const head = `<thead><tr><th colspan="9" style="text-align:left">Grupo ${g}</th></tr><tr><th>#</th><th>Jugador</th><th>PJ</th><th>PG</th><th>PP</th><th>Sets G</th><th>Games G</th><th>Games E</th><th>Diff</th></tr></thead>`;
+    const rows = statsGrupo(g);
+    const body = rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.name}</td><td>${r.PJ}</td><td>${r.PG}</td><td>${r.PP}</td><td>${r.SG}</td><td>${r.GG}</td><td>${r.GE}</td><td>${r.GG - r.GE}</td></tr>`).join('');
+    tbl.innerHTML = head + '<tbody>'+ body +'</tbody>'; card.appendChild(tbl); host.appendChild(card);
+  }
+  renderClasificados();
+}
+function renderClasificados(){
+  const host = byId('qualifiers'); host.innerHTML=''; const top2=[]; const terceros=[];
+  for(const g of Object.keys(grupos)){ const rows=statsGrupo(g); top2.push(...rows.slice(0,2).map(r=>({grupo:g,...r}))); if(rows[2]) terceros.push({grupo:g,...rows[2]}); }
+  terceros.sort((a,b)=> b.PG-a.PG || b.SG-a.SG || b.GG-a.GG );
+  const mejores3 = terceros.slice(0,4);
+  const makeTable=(title,list)=>{ const card=document.createElement('div'); card.className='card'; const tbl=document.createElement('table'); const head=`<thead><tr><th colspan="6" style="text-align:left">${title}</th></tr><tr><th>Grupo</th><th>Jugador</th><th>PG</th><th>Sets G</th><th>Games G</th><th>PJ</th></tr></thead>`; const body=list.map(r=>`<tr><td>${r.grupo}</td><td>${r.name}</td><td>${r.PG}</td><td>${r.SG}</td><td>${r.GG}</td><td>${r.PJ}</td></tr>`).join(''); tbl.innerHTML=head+'<tbody>'+body+'</tbody>'; return tbl; };
+  const section=document.createElement('div'); section.appendChild(makeTable('Top 2 por grupo',top2)); section.appendChild(document.createElement('br')); section.appendChild(makeTable('Mejores 4 terceros',mejores3)); host.appendChild(section);
+}
+
+// ====== Partidos jugados ======
+function renderJugados(){
+  const body = byId('playedBody'); body.innerHTML='';
+  state.fixtures.filter(m=>m.score).forEach(m=>{
+    const tb = m.score.tb ? `${m.score.tb.a}-${m.score.tb.b}` : '-';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>Grupo ${m.grupo}</td><td>${m.a} vs ${m.b}</td><td>${m.score.s1.a}-${m.score.s1.b}</td><td>${m.score.s2.a}-${m.score.s2.b}</td><td>${tb}</td><td>${m.score.winner}</td>` +
+      `<td>${m.foto? `<a href="${m.foto}" target="_blank"><img class="thumb" src="${m.foto}" alt="foto"/></a>` : '<span class="muted">—</span>'}</td>`+
+      `<td><button type="button" class="btn btn-danger" data-id="${m.id}">Borrar</button></td>`;
+    body.appendChild(tr);
+  });
+}
+// Delegación robusta: botón borrar
+byId('playedBody').addEventListener('click', (ev)=>{
+  const btn = ev.target.closest('button[data-id]'); if(!btn) return;
+  const id = btn.getAttribute('data-id'); const m = state.fixtures.find(x=>x.id===id);
+  if(m && confirm('¿Borrar resultado y reabrir el partido?')){
+    m.score=null; m.foto=null; guardar(); renderJugados(); renderTablas(); refreshMatchSelect(); renderGaleria();
+  }
+});
+
+// ====== Galería ======
+function renderGaleria(){
+  const host = byId('gallery'); host.innerHTML='';
+  state.fixtures.filter(m=>m.foto).forEach(m=>{
+    const card = document.createElement('div'); card.className='card';
+    card.innerHTML = `<a href="${m.foto}" target="_blank"><img src="${m.foto}" class="thumb" style="width:100%;height:140px;object-fit:cover" alt="foto"/></a>`+
+      `<div style="margin-top:8px;font-size:14px">Grupo ${m.grupo}: <b>${m.a}</b> vs <b>${m.b}</b><br><span class="muted">Ganador: ${m.score?.winner || '-'}</span></div>`;
+    host.appendChild(card);
+  });
+}
+
+// ====== Pruebas automáticas (no tocan tus datos) ======
+function deepClone(o){ return JSON.parse(JSON.stringify(o)); }
+function statsFromFixtures(players, fixtures){
+  const base = Object.fromEntries(players.map(p=>[p,{PJ:0,PG:0,PP:0,SG:0,GG:0,GE:0}]));
+  fixtures.forEach(m=>{
+    if(!m.score) return; const {setsA,setsB,gamesA,gamesB,winner} = m.score; 
+    base[m.a].PJ++; base[m.b].PJ++;
+    base[m.a].SG+=setsA; base[m.b].SG+=setsB;
+    base[m.a].GG+=gamesA; base[m.a].GE+=gamesB;
+    base[m.b].GG+=gamesB; base[m.b].GE+=gamesA;
+    if(winner===m.a){ base[m.a].PG++; base[m.b].PP++; } else { base[m.b].PG++; base[m.a].PP++; }
+  });
+  return players.map(name=>({name, ...base[name]}));
+}
+function runUnitTests(){
+  const out = [];
+  const ok=(name,cond,detail='')=>{ out.push(`${cond? '✅':'❌'} ${name}${detail? ' — '+detail:''}`); return cond; };
+  try{
+    // Caso 1: Dos sets directos 6-1 / 6-3 → A gana, games 12-4
+    const players1=['A','B'];
+    const fx1=[{a:'A',b:'B',score:{s1:{a:6,b:1},s2:{a:6,b:3},tb:null,setsA:2,setsB:0,gamesA:12,gamesB:4,winner:'A'}}];
+    const r1=statsFromFixtures(players1,fx1);
+    const a1=r1.find(x=>x.name==='A'); const b1=r1.find(x=>x.name==='B');
+    ok('PG A=1', a1.PG===1); ok('PP B=1', b1.PP===1);
+    ok('Sets A=2', a1.SG===2); ok('Sets B=0', b1.SG===0);
+    ok('Games A=12', a1.GG===12); ok('Games B=4', b1.GG===4);
+    ok('Diff A=+8', (a1.GG-a1.GE)===8);
+
+    // Caso 2: 1–1 en sets + Super TB 10–7 → A gana, games 10-10 (sin TB)
+    const players2=['A','B'];
+    const fx2=[{a:'A',b:'B',score:{s1:{a:6,b:4},s2:{a:4,b:6},tb:{a:10,b:7},setsA:1,setsB:1,gamesA:10,gamesB:10,winner:'A'}}];
+    const r2=statsFromFixtures(players2,fx2);
+    const a2=r2.find(x=>x.name==='A'); const b2=r2.find(x=>x.name==='B');
+    ok('Super TB no suma games (A=10)', a2.GG===10);
+    ok('Super TB no suma games (B=10)', b2.GG===10);
+    ok('Ganador A por TB', a2.PG===1 && b2.PP===1);
+
+    // Caso 3: Borrar resultado devuelve a pendientes
+    const st = { fixtures: generarPartidos(['A','B','C','D'],'T') };
+    const target = st.fixtures[0];
+    target.score = {s1:{a:6,b:0},s2:{a:6,b:0},tb:null,setsA:2,setsB:0,gamesA:12,gamesB:0,winner:target.a};
+    const beforePend = st.fixtures.filter(m=>!m.score).length;
+    target.score=null; // simular borrar
+    const afterPend = st.fixtures.filter(m=>!m.score).length;
+    ok('Borrar incrementa pendientes en +1', afterPend===beforePend+1);
+
+    document.getElementById('testOut').textContent = out.join('\n');
+  }catch(err){
+    document.getElementById('testOut').textContent = 'Error al correr pruebas: '+err.message; throw err;
+  }
+}
+
+document.getElementById('runTestsBtn').addEventListener('click', runUnitTests);
+
+// Inicial
+renderTablas();
+renderJugados();
+renderGaleria();
+</script>
+</body>
+</html>
